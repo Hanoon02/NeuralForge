@@ -17,9 +17,9 @@ Fundamentals:
 '''
 How to compute eigenvalue of a matrix?
 1. The characteristic equation is det(A-λI) = 0
-2, Solving this gives you two values of λ, which are the eigenvalues of the matrix.
+2. Solving this gives you two values of λ, which are the eigenvalues of the matrix.
 
-Being code, and in python, 
+Being code, and in python, there is no step that solves the determinant symbolically.
 '''
 
 def eigenvalues_2x2(A):
