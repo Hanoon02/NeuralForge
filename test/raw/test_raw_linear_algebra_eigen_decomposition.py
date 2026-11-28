@@ -245,3 +245,18 @@ def test_reconstruct_from_svd():
     ]
     U, S, VT = eigen.singular_value_decomposition(matrix)
     assert np.allclose(eigen.reconstruct_from_svd(U, S, VT), matrix)
+
+
+def test_truncate_svd():
+    matrix = [
+        [3.0, 0.0],
+        [0.0, 4.0],
+    ]
+    U, S, VT = eigen.singular_value_decomposition(matrix)
+    U_k, S_k, VT_k = eigen.truncate_svd(U, S, VT, 1)
+    assert np.allclose(S_k, [[4.0]])
+    assert np.allclose(
+        eigen.reconstruct_from_svd(U_k, S_k, VT_k),
+        [[0.0, 0.0], [0.0, 4.0]],
+    )
+    assert np.allclose(eigen.reconstruct_from_svd(*eigen.truncate_svd(U, S, VT, 2)), matrix)

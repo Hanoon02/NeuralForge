@@ -1,7 +1,6 @@
 import math
 # Eigenvalues, eigenvectors, and SVD: foundations of PCA, spectral methods, and matrix factorizations.
 # TODO: power_iteration(A, max_iterations, tolerance) - Estimate the dominant eigenvalue and eigenvector.
-# TODO: truncate_svd(U, S, VT, k) - Keep the top-k singular components (low-rank / PCA truncation).
 
 '''
 Fundamentals:
@@ -283,6 +282,19 @@ def singular_value_decomposition(A):
 def reconstruct_from_svd(U, S, VT):
     # A = U * S * V_transpose
     return multiply(multiply(U, S), VT)
+
+def truncate_svd(U, S, VT, k):
+    # First k columns of U, first k singular values, first k rows of V_transpose.
+    U_k = [
+        [U[row][column] for column in range(k)]
+        for row in range(len(U))
+    ]
+    S_k = [
+        [S[row][column] for column in range(k)]
+        for row in range(k)
+    ]
+    VT_k = VT[:k]
+    return U_k, S_k, VT_k
 
 '''
 Explained Variance Ratio tells us the fraction of the total variance in the dataset captured by a particular principal component.
