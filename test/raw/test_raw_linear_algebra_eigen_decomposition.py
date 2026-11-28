@@ -173,3 +173,44 @@ def test_qr_decomposition_3x3():
         [0.0, 1.0, 4.0],
         [5.0, 6.0, 0.0],
     ]))
+
+
+def _assert_eigen_decomposition(matrix):
+    values = eigen.eigenvalues_2x2(matrix)
+    P, D, P_inverse = eigen.eigen_decomposition(matrix)
+    P = np.asarray(P, dtype=float)
+    D = np.asarray(D, dtype=float)
+    P_inverse = np.asarray(P_inverse, dtype=float)
+    matrix = np.asarray(matrix, dtype=float)
+    assert np.allclose(np.diag(D), values)
+    assert np.allclose(np.tril(D, k=-1), 0)
+    assert np.allclose(np.triu(D, k=1), 0)
+    assert np.allclose(P @ P_inverse, np.eye(2))
+    assert np.allclose(P @ D @ P_inverse, matrix)
+    for column, value in zip(P.T, values):
+        assert np.allclose(matrix @ column, value * column)
+
+
+def test_eigen_decomposition_diagonal():
+    P, D, P_inverse = eigen.eigen_decomposition([
+        [4.0, 0.0],
+        [0.0, -1.0],
+    ])
+    assert np.allclose(P, np.eye(2))
+    assert np.allclose(D, np.diag([4.0, -1.0]))
+    assert np.allclose(P_inverse, np.eye(2))
+
+
+def test_eigen_decomposition_diagonal_eigenvalue_order():
+    # eigenvalues_2x2 returns the larger root first, so the columns follow that order.
+    _assert_eigen_decomposition([
+        [1.0, 0.0],
+        [0.0, 3.0],
+    ])
+
+
+def test_eigen_decomposition_upper_triangular():
+    _assert_eigen_decomposition([
+        [2.0, 3.0],
+        [0.0, 5.0],
+    ])

@@ -1,7 +1,6 @@
 import math
 # Eigenvalues, eigenvectors, and SVD: foundations of PCA, spectral methods, and matrix factorizations.
 # TODO: power_iteration(A, max_iterations, tolerance) - Estimate the dominant eigenvalue and eigenvector.
-# TODO: eigen_decomposition(A) - Calculate eigenvalues and eigenvectors of a symmetric matrix.
 # TODO: singular_value_decomposition(A) - Decompose a matrix into U, Σ, and Vᵀ.
 # TODO: reconstruct_from_svd(U, S, VT) - Reconstruct a matrix from its SVD factors.
 # TODO: truncate_svd(U, S, VT, k) - Keep the top-k singular components (low-rank / PCA truncation).
@@ -156,3 +155,44 @@ def qr_decomposition(A):
     
     return Q_matrix, R_matrix
     
+    
+'''
+Eigen Value Decomposition:
+
+We can represent a square matrix into three simple matrices: A = P * D * P^-1, composing of it's eigenvalues and eigenvectors.
+It helps in simplifying the matrix operation and understand the behaviour of linear transformation.
+
+P^-1 - Expresses the input in eigenvector coordinate system
+D - Scales each eigenvector direction by its eigenvalue
+P - Transforms back to the original coordinate system
+
+This can be useful for expensive matrix operation, like exponentiation etc.
+
+The below implementation is simplified for 2x2 matrix, but can be extended to any size.
+'''
+
+def inverse(A):
+    a, b = A[0]
+    c, d = A[1]
+
+    determinant = a * d - b * c
+    if determinant == 0:
+        raise ValueError("Matrix is singular and has no inverse")
+    return [
+        [d / determinant, -b / determinant],
+        [-c / determinant, a / determinant],
+    ]
+
+def eigen_decomposition(A):
+    eigenvalues = eigenvalues_2x2(A)
+    eigenvectors = eigenvector(A, eigenvalues)
+    P = [
+        [eigenvectors[column][row] for column in range(2)]
+        for row in range(2)
+    ]
+    D = [
+        [eigenvalues[0], 0.0],
+        [0.0, eigenvalues[1]],
+    ]
+    P_inverse = inverse(P)
+    return P, D, P_inverse
