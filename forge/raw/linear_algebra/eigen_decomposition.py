@@ -1,9 +1,7 @@
 import math
 # Eigenvalues, eigenvectors, and SVD: foundations of PCA, spectral methods, and matrix factorizations.
 # TODO: power_iteration(A, max_iterations, tolerance) - Estimate the dominant eigenvalue and eigenvector.
-# TODO: reconstruct_from_svd(U, S, VT) - Reconstruct a matrix from its SVD factors.
 # TODO: truncate_svd(U, S, VT, k) - Keep the top-k singular components (low-rank / PCA truncation).
-# TODO: explained_variance_ratio(singular_values) - Fraction of variance captured by each component.
 
 '''
 Fundamentals:
@@ -281,3 +279,31 @@ def singular_value_decomposition(A):
     
     V_transpose = transpose(V)
     return U, S, V_transpose
+
+def reconstruct_from_svd(U, S, VT):
+    # A = U * S * V_transpose
+    return multiply(multiply(U, S), VT)
+
+'''
+Explained Variance Ratio tells us the fraction of the total variance in the dataset captured by a particular principal component.
+
+To derive it, we take advantage of SVD and Variance formula.
+The sample variance of a single variable is given by: (1/(n-1)) * sum((x_i - mean)^2). With mean as 0, we get: (1/(n-1)) * sum(x_i^2).
+
+To get EVR, we need to calculate the variance of each PCA component by getting the variance of its Principal Score, which is given by Z = X * V
+Where X is the original data matrix and V is the matrix of eigenvectors.
+
+Using SVD, X = U * S * V_transpose, and thus, Z becomes (U * S)
+
+Applying variance forumla on Z, we end up with = (σ_i)^2 / (n-1) * sum(u_i^2).
+U being an orthonormal matrix, Var(Z_i) = (σ_i)^2/ (n-1).
+
+EVR is given by Var(Z_i) / sum(Var(Z_i) for i in range(n)), thus plugging in the values, we get:
+EVR_i = (σ_i)^2/ sum((σ_j)^2) for j in range(n)
+'''
+
+def explained_variance_ratio(singular_values):
+    squares = [value ** 2 for value in singular_values]
+    total = sum(squares)
+    evr = [square / total for square in squares]
+    return evr

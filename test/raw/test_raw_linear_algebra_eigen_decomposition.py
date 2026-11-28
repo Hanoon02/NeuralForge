@@ -236,3 +236,12 @@ def test_singular_value_decomposition_orthogonal_columns():
     ])
     U, S, V_transpose = eigen.singular_value_decomposition(matrix.tolist())
     assert np.allclose(np.asarray(U) @ np.asarray(S) @ np.asarray(V_transpose), matrix)
+
+
+def test_reconstruct_from_svd():
+    matrix = [
+        [3.0, 0.0],
+        [0.0, 4.0],
+    ]
+    U, S, VT = eigen.singular_value_decomposition(matrix)
+    assert np.allclose(eigen.reconstruct_from_svd(U, S, VT), matrix)
