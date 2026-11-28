@@ -1,7 +1,5 @@
 import math
 # Eigenvalues, eigenvectors, and SVD: foundations of PCA, spectral methods, and matrix factorizations.
-# TODO: power_iteration(A, max_iterations, tolerance) - Estimate the dominant eigenvalue and eigenvector.
-
 '''
 Fundamentals:
 
@@ -319,3 +317,35 @@ def explained_variance_ratio(singular_values):
     total = sum(squares)
     evr = [square / total for square in squares]
     return evr
+
+
+'''
+Power Iteration is a brute force method to find the dominant eigenvalue and eigenvector of a matrix.
+
+It works by iteratively multiplying the matrix by a random vector and normalizing the result.
+After certain iterations, the vector will converge to the eigenvector corresponding to the dominant eigenvalue.
+
+Then using the equation of eigenvalue itself A * v = λ * v, we can solve for λ.
+
+To make things simple, this random vector will be unit vector.
+'''
+
+def power_iteration(A, max_iterations, tolerance):
+    vector = [0.0] * len(A)
+    vector[0] = 1.0
+
+    for _ in range(max_iterations):
+        product = [dot_product(row, vector) for row in A]
+        length = vector_norm(product)
+        next_vector = [value / length for value in product]
+        change = vector_norm([
+            next_vector[index] - vector[index] for index in range(len(vector))
+        ])
+        vector = next_vector
+        if change < tolerance:
+            break
+
+    # A * v = λ * v, and v has length 1, so λ = v · (A * v)
+    product = [dot_product(row, vector) for row in A]
+    eigenvalue = dot_product(vector, product)
+    return eigenvalue, vector

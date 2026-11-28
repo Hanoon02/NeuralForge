@@ -247,6 +247,16 @@ def test_reconstruct_from_svd():
     assert np.allclose(eigen.reconstruct_from_svd(U, S, VT), matrix)
 
 
+def test_power_iteration_dominant_eigenvalue():
+    matrix = [
+        [2.0, 1.0],
+        [1.0, 2.0],
+    ]
+    value, vector = eigen.power_iteration(matrix, 50, 1e-8)
+    assert np.allclose(value, 3.0)
+    assert _is_parallel(vector, [1.0, 1.0])
+
+
 def test_truncate_svd():
     matrix = [
         [3.0, 0.0],
