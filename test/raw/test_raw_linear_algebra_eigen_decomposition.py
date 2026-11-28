@@ -214,3 +214,25 @@ def test_eigen_decomposition_upper_triangular():
         [2.0, 3.0],
         [0.0, 5.0],
     ])
+
+
+def test_singular_value_decomposition_diagonal():
+    matrix = np.array([
+        [3.0, 0.0],
+        [0.0, 4.0],
+    ])
+    U, S, V_transpose = eigen.singular_value_decomposition(matrix.tolist())
+    U = np.asarray(U, dtype=float)
+    S = np.asarray(S, dtype=float)
+    V_transpose = np.asarray(V_transpose, dtype=float)
+    assert np.allclose(np.diag(S), [4.0, 3.0])
+    assert np.allclose(U @ S @ V_transpose, matrix)
+
+
+def test_singular_value_decomposition_orthogonal_columns():
+    matrix = np.array([
+        [0.0, 2.0],
+        [3.0, 0.0],
+    ])
+    U, S, V_transpose = eigen.singular_value_decomposition(matrix.tolist())
+    assert np.allclose(np.asarray(U) @ np.asarray(S) @ np.asarray(V_transpose), matrix)

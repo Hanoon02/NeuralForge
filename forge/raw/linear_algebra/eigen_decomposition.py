@@ -1,7 +1,6 @@
 import math
 # Eigenvalues, eigenvectors, and SVD: foundations of PCA, spectral methods, and matrix factorizations.
 # TODO: power_iteration(A, max_iterations, tolerance) - Estimate the dominant eigenvalue and eigenvector.
-# TODO: singular_value_decomposition(A) - Decompose a matrix into U, Σ, and Vᵀ.
 # TODO: reconstruct_from_svd(U, S, VT) - Reconstruct a matrix from its SVD factors.
 # TODO: truncate_svd(U, S, VT, k) - Keep the top-k singular components (low-rank / PCA truncation).
 # TODO: explained_variance_ratio(singular_values) - Fraction of variance captured by each component.
@@ -196,3 +195,89 @@ def eigen_decomposition(A):
     ]
     P_inverse = inverse(P)
     return P, D, P_inverse
+
+
+'''
+Singular Value Decomposition:
+
+Following the footsteps of eigenvalue decomposition, we can represent a matrix into three simple matrices: A = U * S * V_transpose, composing of it's singular values and singular vectors.
+
+The matrices defined here are going to follow certain strict properies, and those assumptions are needed to create a means to derive them too.
+
+V_transpose - Rotation of the matrix in the input space
+1. Its an orthogonal matrix.
+2. Columns are called as right singular vectors.
+3. The vectors describe the direction in the input space along which transformation operations, such a rotation or reflection of the matrix
+
+S - Scaling matrix
+1. Its a diagonal matrix containing singular values.
+2. These are non negative in nature and each value represents the magnitude of the transformation along the corresponding singular vector.
+3. The values follow the property of: σ_1 >= σ_2 >= ... >= σ_n >= 0
+
+U - Rotation of the matrix in the output space
+1. Its an orthogonal matrix.
+2. Columns are called as left singular vectors.
+3. Determines how the resulting directions are oriented in the output space.
+
+Deriving these matrices can be done simply by mapping the process to Eigenvalue Decomposition.
+
+First, A = A = U * S * V_transpose
+Taking the transpose and multiplying both sides by A, we get:
+A_transpose * A = V * S_transpose * U_transpose * U * S * V_transpose
+
+Since U is orthogonal, U_transpose * U = I, the identity matrix.
+A_transpose * A = V * S_transpose * S * V_transpose
+
+Since S is a diagonal matrix, S_transpose * S = S^2
+A_transpose * A = V * S^2 * V_transpose, here V is orthogonal, so inverse is same as transpose.
+thus we finally end up with A_transpose * A = V * S^2 * V_transpose
+
+This is similar to Eigenvalue Decomposition, where A = P * D * P_inverse
+
+Thus, the first part to get solved is S = diagonal matrix of root of eigenvalues of A_transpose * A
+and second part, V = eigenvectors of A_transpose * A
+
+With 2 out of 3 variables solved for, the third part U can be obtained by solving A = U * S * V_transpose
+Upon rearranging, we get: U = A * V * S^-1
+'''
+
+def transpose(A):
+    return [
+        [A[row][column] for row in range(len(A))]
+        for column in range(len(A[0]))
+    ]
+
+def multiply(A, B):
+    return [
+        [
+            sum(A[row][index] * B[index][column] for index in range(len(B)))
+            for column in range(len(B[0]))
+        ]
+        for row in range(len(A))
+    ]
+
+def singular_value_decomposition(A):
+    # Gram matrix is the standard name for A_transpose * A, since each entry is dot product of two columns of A
+    gram = multiply(transpose(A), A)
+    eigenvalues = eigenvalues_2x2(gram)
+    eigenvectors = eigenvector(gram, eigenvalues)
+
+    # Normalizing the eigenvectors to make them orthonormal.
+    columns = []
+    for vector in (eigenvectors[0], eigenvectors[1]):
+        length = vector_norm(vector)
+        columns.append([value / length for value in vector])
+
+    V = [
+        [columns[column][row] for column in range(2)]
+        for row in range(2)
+    ]
+    S = [
+        [math.sqrt(eigenvalues[0]), 0.0],
+        [0.0, math.sqrt(eigenvalues[1])],
+    ]
+    # U = A * V * S^-1
+    U = multiply(multiply(A, V), inverse(S))
+    
+    V_transpose = transpose(V)
+    return U, S, V_transpose
