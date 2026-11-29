@@ -1,7 +1,6 @@
 import math
 
 # Core distributions in ML: Bernoulli/Binomial, Categorical, Gaussian (uni- and multi-variate), sampling.
-# TODO: uniform_pdf(x, a, b) - Uniform density on [a, b].
 # TODO: gaussian_pdf(x, mean, std) - Univariate Gaussian density.
 # TODO: gaussian_cdf(x, mean, std) - Univariate Gaussian CDF (via numerical approximation is fine).
 # TODO: multivariate_gaussian_pdf(x, mean, covariance) - Multivariate Gaussian density.
@@ -58,3 +57,19 @@ The true Categorical PMF is: P(X = x) = product of all p_i for i in x, which is 
 
 def categorical_pmf(x, probabilities):
     return probabilities[x]
+
+
+'''
+Uniform Distribution - it describes a distribution where every value within an interval has same probability density.
+
+Since PDF is constant, at any given point, each value has PDF as c.
+
+Using the property of integrals, we can derive the value of c, by integrating the PDF over the interval [a, b].
+Because its probability, this integral should be 1, and solving for it gives us c = 1/(b-a).
+'''
+
+def uniform_pdf(x, a, b):
+    if x < a or x > b:
+        return 0.0
+    pdf = 1/(b-a)
+    return pdf

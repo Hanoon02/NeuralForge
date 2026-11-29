@@ -90,3 +90,29 @@ def test_categorical_pmf_sums_to_one():
         dist.categorical_pmf(x, probabilities) for x in range(len(probabilities))
     )
     assert math.isclose(total_probability, 1.0)
+
+
+def test_uniform_pdf_inside_interval():
+    assert math.isclose(dist.uniform_pdf(0.5, 0.0, 1.0), 1.0)
+    assert math.isclose(dist.uniform_pdf(3.0, 2.0, 6.0), 0.25)
+
+
+def test_uniform_pdf_endpoints():
+    assert math.isclose(dist.uniform_pdf(2.0, 2.0, 5.0), 1 / 3)
+    assert math.isclose(dist.uniform_pdf(5.0, 2.0, 5.0), 1 / 3)
+
+
+def test_uniform_pdf_outside_interval():
+    assert dist.uniform_pdf(-1.0, 0.0, 1.0) == 0.0
+    assert dist.uniform_pdf(2.0, 0.0, 1.0) == 0.0
+
+
+def test_uniform_pdf_formula():
+    a, b = -2.0, 3.0
+    x = 1.0
+    assert math.isclose(dist.uniform_pdf(x, a, b), 1 / (b - a))
+
+
+def test_uniform_pdf_integrates_to_one():
+    a, b = 1.0, 4.0
+    assert math.isclose(dist.uniform_pdf((a + b) / 2, a, b) * (b - a), 1.0)
