@@ -62,3 +62,31 @@ def test_binomial_pmf_sums_to_one():
     p = 0.35
     total_probability = sum(dist.binomial_pmf(k, n, p) for k in range(n + 1))
     assert math.isclose(total_probability, 1.0)
+
+
+def test_categorical_pmf_lookup():
+    probabilities = [0.1, 0.6, 0.3]
+    assert dist.categorical_pmf(0, probabilities) == 0.1
+    assert dist.categorical_pmf(1, probabilities) == 0.6
+    assert dist.categorical_pmf(2, probabilities) == 0.3
+
+
+def test_categorical_pmf_uniform():
+    probabilities = [0.25, 0.25, 0.25, 0.25]
+    assert dist.categorical_pmf(0, probabilities) == 0.25
+    assert dist.categorical_pmf(3, probabilities) == 0.25
+
+
+def test_categorical_pmf_two_classes_matches_bernoulli():
+    p = 0.7
+    probabilities = [1 - p, p]
+    assert math.isclose(dist.categorical_pmf(1, probabilities), dist.bernoulli_pmf(1, p))
+    assert math.isclose(dist.categorical_pmf(0, probabilities), dist.bernoulli_pmf(0, p))
+
+
+def test_categorical_pmf_sums_to_one():
+    probabilities = [0.2, 0.5, 0.3]
+    total_probability = sum(
+        dist.categorical_pmf(x, probabilities) for x in range(len(probabilities))
+    )
+    assert math.isclose(total_probability, 1.0)

@@ -1,7 +1,6 @@
 import math
 
 # Core distributions in ML: Bernoulli/Binomial, Categorical, Gaussian (uni- and multi-variate), sampling.
-# TODO: categorical_pmf(x, probabilities) - Probability mass of a categorical outcome.
 # TODO: uniform_pdf(x, a, b) - Uniform density on [a, b].
 # TODO: gaussian_pdf(x, mean, std) - Univariate Gaussian density.
 # TODO: gaussian_cdf(x, mean, std) - Univariate Gaussian CDF (via numerical approximation is fine).
@@ -45,3 +44,17 @@ This results in the binomial PMF: P(X = k) = (n choose k) * p^k * (1-p)^(n-k)
 def binomial_pmf(k, n, p):
     pmf = (math.comb(n, k)) * p**k * (1-p)**(n-k)
     return pmf
+
+'''
+Categorical PMF - a distribution that model success probability when there can be multiple outcomes.
+
+Since its a single event, PMF is just: P(X = x) = p_x
+
+Now why was such simplicity not accounted in Bernoulli?
+Its because Bernoulli's PMF actually accounts for all the events, which is just 2, but in one line.
+
+The true Categorical PMF is: P(X = x) = product of all p_i for i in x, which is a single line, all case accounting situation like Bernoulli.
+'''
+
+def categorical_pmf(x, probabilities):
+    return probabilities[x]
