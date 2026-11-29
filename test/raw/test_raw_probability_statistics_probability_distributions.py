@@ -116,3 +116,33 @@ def test_uniform_pdf_formula():
 def test_uniform_pdf_integrates_to_one():
     a, b = 1.0, 4.0
     assert math.isclose(dist.uniform_pdf((a + b) / 2, a, b) * (b - a), 1.0)
+
+
+def test_gaussian_pdf_standard_normal_at_mean():
+    assert math.isclose(dist.gaussian_pdf(0.0, 0.0, 1.0), 1 / math.sqrt(2 * math.pi))
+
+
+def test_gaussian_pdf_peak_at_mean():
+    mean, std = 2.0, 1.5
+    peak = dist.gaussian_pdf(mean, mean, std)
+    assert peak > dist.gaussian_pdf(mean + std, mean, std)
+    assert peak > dist.gaussian_pdf(mean - std, mean, std)
+
+
+def test_gaussian_pdf_symmetric():
+    mean, std = 1.0, 2.0
+    assert math.isclose(
+        dist.gaussian_pdf(mean + 1.5, mean, std),
+        dist.gaussian_pdf(mean - 1.5, mean, std),
+    )
+
+
+def test_gaussian_pdf_formula():
+    x, mean, std = 1.0, 0.0, 2.0
+    expected = 1 / (std * math.sqrt(2 * math.pi)) * math.exp(-(x - mean) ** 2 / (2 * std ** 2))
+    assert math.isclose(dist.gaussian_pdf(x, mean, std), expected)
+
+
+def test_gaussian_pdf_positive():
+    assert dist.gaussian_pdf(-10.0, 0.0, 1.0) > 0.0
+    assert dist.gaussian_pdf(10.0, 0.0, 1.0) > 0.0

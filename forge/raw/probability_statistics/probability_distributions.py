@@ -1,7 +1,6 @@
 import math
 
 # Core distributions in ML: Bernoulli/Binomial, Categorical, Gaussian (uni- and multi-variate), sampling.
-# TODO: gaussian_pdf(x, mean, std) - Univariate Gaussian density.
 # TODO: gaussian_cdf(x, mean, std) - Univariate Gaussian CDF (via numerical approximation is fine).
 # TODO: multivariate_gaussian_pdf(x, mean, covariance) - Multivariate Gaussian density.
 # TODO: calculate_expectation(values, probabilities) - Discrete expectation.
@@ -72,4 +71,19 @@ def uniform_pdf(x, a, b):
     if x < a or x > b:
         return 0.0
     pdf = 1/(b-a)
+    return pdf
+
+
+'''
+Gaussian Distribution - it is the probability density of a Normal Distribution.
+
+Here is it simpler to directly use the formula, as it is a very standard formula.
+The formula is: f(x) = 1/(sigma * sqrt(2 * pi)) * exp(-(x - mu)^2 / (2 * sigma^2))
+
+This function will change values for different values of X, given the mean and standard deviation.
+Similiar to uniform, where we found the value of c, which is the PDF, here we can find the PDF by plugging in the values of x, mean and standard deviation.
+'''
+
+def gaussian_pdf(x, mean, std):
+    pdf = 1/(std * math.sqrt(2 * math.pi)) * math.exp(-(x - mean)**2 / (2 * std**2))
     return pdf
