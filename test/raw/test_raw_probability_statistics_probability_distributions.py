@@ -146,3 +146,39 @@ def test_gaussian_pdf_formula():
 def test_gaussian_pdf_positive():
     assert dist.gaussian_pdf(-10.0, 0.0, 1.0) > 0.0
     assert dist.gaussian_pdf(10.0, 0.0, 1.0) > 0.0
+
+
+def test_gaussian_cdf_at_mean():
+    assert math.isclose(dist.gaussian_cdf(0.0, 0.0, 1.0), 0.5)
+    assert math.isclose(dist.gaussian_cdf(3.0, 3.0, 2.0), 0.5)
+
+
+def test_gaussian_cdf_known_values():
+    assert math.isclose(dist.gaussian_cdf(1.0, 0.0, 1.0), 0.8413447460685429, rel_tol=1e-6)
+    assert math.isclose(dist.gaussian_cdf(-1.0, 0.0, 1.0), 0.15865525393145707, rel_tol=1e-6)
+
+
+def test_gaussian_cdf_symmetry():
+    mean, std = 2.0, 1.5
+    delta = 1.0
+    assert math.isclose(
+        dist.gaussian_cdf(mean - delta, mean, std),
+        1 - dist.gaussian_cdf(mean + delta, mean, std),
+    )
+
+
+def test_gaussian_cdf_monotonic():
+    mean, std = 0.0, 1.0
+    assert dist.gaussian_cdf(-1.0, mean, std) < dist.gaussian_cdf(0.0, mean, std)
+    assert dist.gaussian_cdf(0.0, mean, std) < dist.gaussian_cdf(1.0, mean, std)
+
+
+def test_gaussian_cdf_tails():
+    assert dist.gaussian_cdf(-10.0, 0.0, 1.0) < 1e-10
+    assert dist.gaussian_cdf(10.0, 0.0, 1.0) > 1 - 1e-10
+
+
+def test_gaussian_cdf_formula():
+    x, mean, std = 1.5, 0.5, 2.0
+    expected = 0.5 * (1 + math.erf((x - mean) / (std * math.sqrt(2))))
+    assert math.isclose(dist.gaussian_cdf(x, mean, std), expected)

@@ -1,7 +1,6 @@
 import math
 
 # Core distributions in ML: Bernoulli/Binomial, Categorical, Gaussian (uni- and multi-variate), sampling.
-# TODO: gaussian_cdf(x, mean, std) - Univariate Gaussian CDF (via numerical approximation is fine).
 # TODO: multivariate_gaussian_pdf(x, mean, covariance) - Multivariate Gaussian density.
 # TODO: calculate_expectation(values, probabilities) - Discrete expectation.
 # TODO: calculate_distribution_variance(values, probabilities) - Discrete variance.
@@ -12,7 +11,9 @@ import math
 # TODO: empirical_distribution(samples) - Empirical distribution from observations.
 
 '''
-PMF - a mathematical function that gives us the possibility of each value of X. PDF is a continuous version of PMF.
+Fundamentals
+1. PMF - a mathematical function that gives us the possibility of each value of X. PDF is a continuous version of PMF.
+2. CDF - gives the probability of a random variable being less than or equal to a certain value.
 '''
 
 
@@ -87,3 +88,23 @@ Similiar to uniform, where we found the value of c, which is the PDF, here we ca
 def gaussian_pdf(x, mean, std):
     pdf = 1/(std * math.sqrt(2 * math.pi)) * math.exp(-(x - mean)**2 / (2 * std**2))
     return pdf
+
+
+'''
+Evaluating gaussian CDF is a bit more complex, as it involves numerical integration.
+
+First we normalize the variable itself as z = (x - mean) / std
+This converts any Gaussian into the standard normal (mean 0, std 1).
+
+The CDF asks for P(X <= x), which after normalization is Φ(z) = P(Z <= z).
+There is no closed-form elementary antiderivative for the Gaussian PDF, so we
+approximate via the error function:
+  Φ(z) = 0.5 * (1 + erf(z / sqrt(2)))
+
+Putting it together:
+  F(x) = 0.5 * (1 + erf((x - mean) / (std * sqrt(2))))
+'''
+
+def gaussian_cdf(x, mean, std):
+    z = (x - mean) / (std * math.sqrt(2))
+    return 0.5 * (1 + math.erf(z))
